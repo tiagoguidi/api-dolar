@@ -11,10 +11,19 @@ const PORT = process.env.PORT || 3000;
 app.get("/dolar", async (req, res) => {
     try {
         const response = await axios.get(
-            "https://economia.awesomeapi.com.br/json/last/USD-BRL"
+            "https://economia.awesomeapi.com.br/json/last/USD-BRL",
+            {
+                headers: {
+                    "User-Agent": "Mozilla/5.0"
+                }
+            }
         );
 
         const dolar = response.data.USDBRL;
+
+        if (!dolar) {
+            return res.status(500).json({ erro: "Dados do dólar não encontrados" });
+        }
 
         res.json({
             valor: dolar.bid,
@@ -24,6 +33,7 @@ app.get("/dolar", async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Erro ao buscar dólar:", error.message);
         res.status(500).json({ erro: "Erro ao buscar o dólar" });
     }
 });
@@ -32,7 +42,12 @@ app.get("/dolar", async (req, res) => {
 app.get("/dolar-historico", async (req, res) => {
     try {
         const response = await axios.get(
-            "https://economia.awesomeapi.com.br/json/daily/USD-BRL/60"
+            "https://economia.awesomeapi.com.br/json/daily/USD-BRL/60",
+            {
+                headers: {
+                    "User-Agent": "Mozilla/5.0"
+                }
+            }
         );
 
         const dados = response.data.reverse();
@@ -45,11 +60,11 @@ app.get("/dolar-historico", async (req, res) => {
         res.json(formatado);
 
     } catch (error) {
+        console.error("Erro ao buscar histórico:", error.message);
         res.status(500).json({ erro: "Erro ao buscar histórico" });
     }
 });
 
 app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`);
-
 });
