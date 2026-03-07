@@ -1,7 +1,7 @@
 {
   "name": "api-dolar",
   "version": "1.0.0",
-  "description": "",
+  "description": "API cotacao dolar",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
