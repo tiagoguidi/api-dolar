@@ -7,26 +7,38 @@ app.use(cors());
 
 const PORT = process.env.PORT || 3000;
 
+let cacheDolar = null;
+let cacheTime = 0;
+
 // Cotação atual
 app.get("/dolar", async (req, res) => {
+
     try {
+
+        const agora = Date.now();
+
+        // usa cache por 60 segundos
+        if (cacheDolar && agora - cacheTime < 60000) {
+            return res.json(cacheDolar);
+        }
 
         const response = await axios.get(
             "https://economia.awesomeapi.com.br/json/last/USD-BRL"
         );
 
-        if (!response.data || !response.data.USDBRL) {
-            return res.status(500).json({ erro: "Resposta inválida da API" });
-        }
-
         const dolar = response.data.USDBRL;
 
-        res.json({
+        const resultado = {
             valor: Number(dolar.bid),
             alta: Number(dolar.high),
             baixa: Number(dolar.low),
             data: dolar.create_date
-        });
+        };
+
+        cacheDolar = resultado;
+        cacheTime = agora;
+
+        res.json(resultado);
 
     } catch (error) {
 
@@ -38,6 +50,7 @@ app.get("/dolar", async (req, res) => {
         });
 
     }
+
 });
 
 // Histórico
